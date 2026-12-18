@@ -1,0 +1,16 @@
+# AgentForge + a local Ollama model in one command:  docker compose up
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes: [ollama:/root/.ollama]
+    ports: ["11434:11434"]
+  agentforge:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      LLM_PROVIDER: ollama
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen2.5:7b
+    depends_on: [ollama]
+volumes:
+  ollama:

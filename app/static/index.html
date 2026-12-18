@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentForge · Multi-Agent AI Workflows</title>
+<style>
+:root{--bg:#0b0f17;--panel:#121826;--panel2:#18203200;--line:#232c3f;--text:#e6ebf5;--mute:#8b96ad;--acc:#7c5cff;--acc2:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,Segoe UI,system-ui,sans-serif;background:var(--bg);color:var(--text);display:grid;grid-template-columns:290px 1fr;height:100vh}
+aside{border-right:1px solid var(--line);padding:18px;overflow:auto;background:#0e1320}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-bottom:4px}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:17px}
+.sub{color:var(--mute);font-size:12px;margin-bottom:18px}
+h4{margin:18px 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+select,textarea,button,input{font:inherit;color:var(--text)}
+select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.item{padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item:hover{background:var(--panel);border-color:var(--line)}.item small{color:var(--mute)}
+.tool{font-size:12px;padding:6px 8px;border-left:2px solid var(--acc);margin:4px 0;background:var(--panel);border-radius:0 6px 6px 0}
+.tool b{color:var(--acc2)}
+main{display:flex;flex-direction:column;overflow:hidden}
+.top{padding:18px 26px;border-bottom:1px solid var(--line)}
+.ask{display:flex;gap:10px}textarea{flex:1;min-height:52px;max-height:160px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical}
+textarea:focus{outline:2px solid var(--acc)}
+.btn{background:linear-gradient(135deg,var(--acc),#5b8cff);border:0;border-radius:12px;padding:0 22px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:wait}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{font-size:12px;padding:5px 10px;border-radius:20px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--mute)}
+.chip:hover{color:var(--text);border-color:var(--acc)}
+#feed{flex:1;overflow:auto;padding:22px 26px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.row{display:flex;align-items:center;gap:8px}.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em}
+.researcher{background:#0e3a4a;color:#67e8f9}.analyst{background:#2e2459;color:#c4b5fd}.writer{background:#3f2d12;color:#fcd34d}.planner{background:#123a2a;color:#6ee7b7}.critic{background:#4a1d2c;color:#f9a8d4}
+.plan ol{margin:8px 0 0 18px;padding:0}.plan li{margin:3px 0}
+.ev{margin:8px 0 0 4px;padding-left:12px;border-left:2px solid var(--line);font-size:13px}
+.ev.thought{color:var(--mute);font-style:italic}.ev.call code{color:var(--acc2)}
+.ev.obs pre{white-space:pre-wrap;background:#0b0f17;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0 0;max-height:180px;overflow:auto;font-size:12px}
+.ev.obs.bad pre{border-color:var(--bad)}
+.final{border-color:var(--acc);box-shadow:0 0 0 1px #7c5cff55,0 10px 40px #7c5cff22}
+.final table{border-collapse:collapse;margin:8px 0;font-size:13px}.final td,.final th{border:1px solid var(--line);padding:5px 10px}.final th{background:#1d2539}
+.meta{color:var(--mute);font-size:12px;margin-left:auto}
+.empty{color:var(--mute);text-align:center;margin-top:12vh}.empty .big{font-size:44px}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc2);border-radius:50%;animation:s 1s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}
+label.up{display:block;text-align:center;padding:9px;border:1px dashed var(--line);border-radius:8px;cursor:pointer;color:var(--mute);font-size:12px}label.up:hover{border-color:var(--acc);color:var(--text)}
+a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo">⚡</div>AgentForge</div>
+  <div class="sub">Planner → specialist agents → critic</div>
+  <h4>Model</h4>
+  <select id="provider"><option value="">Server default</option><option value="mock">Mock (offline demo)</option><option value="ollama">Ollama (local LLM)</option><option value="openai">OpenAI-compatible API</option></select>
+  <h4>Knowledge base</h4>
+  <div id="docs"></div>
+  <label class="up">⬆ Upload PDF / MD / TXT<input type="file" id="file" accept=".pdf,.md,.txt" hidden></label>
+  <h4>Tools</h4><div id="tools"></div>
+  <h4>Recent runs</h4><div id="runs"></div>
+</aside>
+<main>
+  <div class="top">
+    <div class="ask"><textarea id="task" placeholder="Give the agents a task… e.g. Which city brings the most revenue, and what is 18% GST on 125000? Save a report."></textarea>
+      <button class="btn" id="go">Run ▶</button></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="feed"><div class="empty"><div class="big">🤖</div><p>Ask anything about the documents or the sales data.<br>Watch the agents plan, call tools and check each other — live.</p></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const EX=["Which city brings the most revenue, and what is 18% GST on 125000? Save a report.","What is the leave policy for employees?","Top 5 customers by revenue","Show the monthly sales trend","What is the warranty and support response time?","Revenue by product category"];
+$("#chips").innerHTML=EX.map(e=>`<span class="chip">${esc(e)}</span>`).join("");
+$("#chips").onclick=e=>{if(e.target.classList.contains("chip")){$("#task").value=e.target.textContent;run()}};
+function md(s){ // tiny Markdown renderer: headings, bold, italics, bullets, tables
+  const L=esc(s).split("\n");let h="",tbl=[];
+  const flush=()=>{if(!tbl.length)return;const r=tbl.filter(x=>!/^\|\s*-/.test(x)&&!/^\|(-+\|)+$/.test(x));h+="<table>"+r.map((x,i)=>"<tr>"+x.split("|").slice(1,-1).map(c=>i?`<td>${c.trim()}</td>`:`<th>${c.trim()}</th>`).join("")+"</tr>").join("")+"</table>";tbl=[]};
+  for(let l of L){if(l.trim().startsWith("|")){tbl.push(l.trim());continue}flush();
+    l=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/_\((.+?)\)_/g,"<i style='color:var(--mute)'>($1)</i>");
+    if(/^#{1,4} /.test(l))h+=`<h3 style="margin:12px 0 4px;font-size:15px">${l.replace(/^#+ /,"")}</h3>`;else if(/^- /.test(l))h+=`<div>• ${l.slice(2)}</div>`;else if(l.trim())h+=`<p style="margin:4px 0">${l}</p>`}
+  flush();return h}
+let card=null;
+function add(html,cls=""){const d=document.createElement("div");d.className="card "+cls;d.innerHTML=html;$("#feed").appendChild(d);$("#feed").scrollTop=1e9;return d}
+function show(ev){
+  if(ev.type==="start")add(`<div class="row"><span class="tag planner">run #${ev.run_id}</span><b>${esc(ev.task)}</b><span class="meta">${esc(ev.model)}</span></div>`);
+  else if(ev.type==="plan")add(`<div class="plan"><div class="row"><span class="tag planner">planner</span>Execution plan</div><ol>${ev.steps.map(s=>`<li><span class="tag ${s.agent}">${s.agent}</span> ${esc(s.step)}</li>`).join("")}</ol></div>`);
+  else if(ev.type==="step_start")card=add(`<div class="row"><span class="tag ${ev.agent}">${ev.agent}</span><b>Step ${ev.n}</b> ${esc(ev.step)}<span class="meta"><span class="spin"></span></span></div>`);
+  else if(ev.type==="thought"&&card)card.insertAdjacentHTML("beforeend",`<div class="ev thought">💭 ${esc(ev.text)}</div>`);
+  else if(ev.type==="tool_call"&&card)card.insertAdjacentHTML("beforeend",`<div class="ev call">🔧 <code>${esc(ev.tool)}</code>(${esc(JSON.stringify(ev.args))})</div>`);
+  else if(ev.type==="observation"&&card)card.insertAdjacentHTML("beforeend",`<div class="ev obs ${ev.ok?"":"bad"}">${ev.ok?"✅":"⚠️"} observation · ${ev.ms} ms<pre>${esc(ev.text)}</pre></div>`);
+  else if(ev.type==="step_answer"&&card){card.insertAdjacentHTML("beforeend",`<div class="ev">📌 ${md(ev.text)}</div>`);card.querySelector(".meta").innerHTML="✓ done"}
+  else if(ev.type==="final")add(`<div class="row"><span class="tag critic">critic</span><b>Final answer</b><span class="meta">confidence ${ev.confidence??"–"} · ${ev.seconds}s</span></div>${md(ev.answer)}<div class="ev thought">🔍 ${esc(ev.review||"")}</div>`,"final");
+  else if(ev.type==="error")add(`<b style="color:var(--bad)">Error:</b> ${esc(ev.text)}<p class="sub">Check the model setting (is Ollama running? is the API key set?).</p>`);
+  $("#feed").scrollTop=1e9}
+async function run(){
+  const task=$("#task").value.trim();if(task.length<3)return;$("#go").disabled=true;$("#feed").innerHTML="";card=null;
+  try{const r=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task,provider:$("#provider").value||null})});
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+    for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf("\n\n"))>=0){const line=buf.slice(0,i);buf=buf.slice(i+2);if(line.startsWith("data: "))show(JSON.parse(line.slice(6)))}}
+  }catch(e){add("Network error: "+esc(e.message))}
+  $("#go").disabled=false;loadRuns()}
+$("#go").onclick=run;$("#task").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();run()}};
+async function loadRuns(){const r=await (await fetch("/api/runs")).json();$("#runs").innerHTML=r.map(x=>`<div class="item" data-id="${x.id}">${x.status==="done"?"✅":x.status==="error"?"⚠️":"⏳"} ${esc(x.task)}<br><small>${new Date(x.created*1000).toLocaleString()} · ${x.seconds??"–"}s</small></div>`).join("")||'<div class="sub">No runs yet</div>'}
+$("#runs").onclick=async e=>{const it=e.target.closest(".item");if(!it)return;const r=await (await fetch("/api/runs/"+it.dataset.id)).json();$("#feed").innerHTML="";card=null;r.events.forEach(show)};
+async function loadSide(){
+  const d=await (await fetch("/api/docs")).json();$("#docs").innerHTML=d.map(x=>`<div class="item">📄 ${esc(x.name)} <small>${x.kb} KB</small></div>`).join("");
+  const t=await (await fetch("/api/tools")).json();$("#tools").innerHTML=t.map(x=>`<div class="tool"><b>${x.name}</b><br>${esc(x.description)}</div>`).join("")}
+$("#file").onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append("file",f);const r=await fetch("/api/docs",{method:"POST",body:fd});const j=await r.json();alert(r.ok?`Indexed ${j.name} — ${j.chunks} chunks in the knowledge base`:j.detail);loadSide()};
+loadSide();loadRuns();
+</script>
+</body>
+</html>

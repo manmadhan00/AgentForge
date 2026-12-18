@@ -1,0 +1,12 @@
+[
+  {"task": "What is the leave policy for employees?", "tools": ["search_docs"], "expect": ["18 days"]},
+  {"task": "How much is the hotel limit in metro cities?", "tools": ["search_docs"], "expect": ["4,000"]},
+  {"task": "What warranty does hardware carry?", "tools": ["search_docs"], "expect": ["2-year"]},
+  {"task": "Top 5 customers by revenue", "tools": ["sql_query"], "expect": ["revenue"]},
+  {"task": "Which city brings the most revenue?", "tools": ["sql_query"], "expect": ["Bengaluru"]},
+  {"task": "Show the monthly sales trend", "tools": ["sql_query"], "expect": ["2026-01"]},
+  {"task": "Revenue by product category", "tools": ["sql_query"], "expect": ["IoT"]},
+  {"task": "Calculate 18% GST on 125000", "tools": ["calculator"], "expect": ["22500"]},
+  {"task": "What is 8999 * 60?", "tools": ["calculator"], "expect": ["539940"]},
+  {"task": "Which city brings the most revenue, and what is 18% GST on 125000? Save a report.", "tools": ["sql_query", "calculator", "write_report"], "expect": ["Bengaluru", "22500", "Report saved"]}
+]
